@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="栄都ポータル">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!--
-  社内ポータル 入口ページ｜栄都工業　Rev02-20261202（Rev02：ホーム画面に追加でアプリとして置ける・アプリのアイコンにも数字）
+  社内ポータル 入口ページ｜栄都工業　Rev03-20261202（Rev02：ホーム画面に追加でアプリとして置ける・アプリのアイコンにも数字／Rev03：伝言が届いたら通知）
   中身は社内ポータル（GAS）。この入口ページは、タブのアイコン（会社のマーク）と
   赤い数字（やることの件数）を出すためだけのもの。データはここには一切置かない。
   ポータルから postMessage({eitoPortal:1, badge:n}) を受け取って、タブの題名とアイコンを書き換える。
@@ -72,6 +72,11 @@ window.addEventListener('message', function (e) {
   if (!d.eitoPortal) return;
   if (d.ready) { ready = true; document.getElementById('help').style.display = 'none'; }
   if (typeof d.badge === 'number') { ready = true; setBadge(d.badge); }
+  // Rev03：伝言が届いたときの通知（このページは画面の外側なので、パソコン・スマホの通知を出せる）
+  if (d.askNotify && 'Notification' in window && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (er) {} }
+  if (d.notify && 'Notification' in window && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) {
+    try { const nt = new Notification(String(d.notify.title || '社内ポータル'), { body: String(d.notify.body || ''), icon: 'icon-192.png', tag: 'eito-board' }); nt.onclick = function () { window.focus(); nt.close(); }; } catch (er) {}
+  }
 });
 </script>
 </body>
